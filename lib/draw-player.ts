@@ -33,48 +33,76 @@ export function drawPlayer(
   );
   const bob = Math.round(state.grounded ? 0 : -3);
 
-  // bayangan
-  ctx.fillStyle = "rgba(0,0,0,0.25)";
-  ctx.fillRect(x + 3, y + height + bob - 2, width - 6, 4);
+  function drawFigure(
+    fx: number,
+    fy: number,
+    fWidth: number,
+    fHeight: number,
+    isFemale: boolean,
+    zBob: number,
+    zLegLift: number
+  ) {
+    // bayangan
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.fillRect(fx + 3, fy + fHeight + zBob - 2, fWidth - 6, 4);
 
-  // kaki (2 kotak, bergantian naik-turun saat berjalan)
-  ctx.fillStyle = "#2A2438";
-  const legW = width * 0.3;
-  ctx.fillRect(
-    x + width * 0.12,
-    y + height * 0.72 + Math.max(0, legLift) + bob,
-    legW,
-    height * 0.28 - Math.max(0, legLift)
-  );
-  ctx.fillRect(
-    x + width * 0.58,
-    y + height * 0.72 + Math.max(0, -legLift) + bob,
-    legW,
-    height * 0.28 - Math.max(0, -legLift)
-  );
+    // kaki (2 kotak, bergantian naik-turun saat berjalan)
+    ctx.fillStyle = "#2A2438";
+    const legW = fWidth * 0.3;
+    ctx.fillRect(
+      fx + fWidth * 0.12,
+      fy + fHeight * 0.72 + Math.max(0, zLegLift) + zBob,
+      legW,
+      fHeight * 0.28 - Math.max(0, zLegLift)
+    );
+    ctx.fillRect(
+      fx + fWidth * 0.58,
+      fy + fHeight * 0.72 + Math.max(0, -zLegLift) + zBob,
+      legW,
+      fHeight * 0.28 - Math.max(0, -zLegLift)
+    );
 
-  // badan / scarf (rose)
-  ctx.fillStyle = "#E8768C";
-  ctx.fillRect(x + width * 0.1, y + height * 0.4 + bob, width * 0.8, height * 0.34);
+    // badan (baju)
+    ctx.fillStyle = isFemale ? "#E8768C" : "#5C8DA6"; // female: rose, male: biru
+    ctx.fillRect(fx + fWidth * 0.1, fy + fHeight * 0.4 + zBob, fWidth * 0.8, fHeight * 0.34);
 
-  // lengan (skin tone) kiri-kanan
-  ctx.fillStyle = "#F2C29A";
-  ctx.fillRect(x - width * 0.05, y + height * 0.42 + bob, width * 0.16, height * 0.24);
-  ctx.fillRect(x + width * 0.89, y + height * 0.42 + bob, width * 0.16, height * 0.24);
+    // lengan kiri-kanan
+    ctx.fillStyle = "#F2C29A";
+    ctx.fillRect(fx - fWidth * 0.05, fy + fHeight * 0.42 + zBob, fWidth * 0.16, fHeight * 0.24);
+    ctx.fillRect(fx + fWidth * 0.89, fy + fHeight * 0.42 + zBob, fWidth * 0.16, fHeight * 0.24);
 
-  // wajah (skin tone)
-  ctx.fillStyle = "#F2C29A";
-  ctx.fillRect(x + width * 0.16, y + height * 0.12 + bob, width * 0.68, height * 0.32);
+    // wajah
+    ctx.fillStyle = "#F2C29A";
+    ctx.fillRect(fx + fWidth * 0.16, fy + fHeight * 0.12 + zBob, fWidth * 0.68, fHeight * 0.32);
 
-  // topi (emas)
-  ctx.fillStyle = "#F4C463";
-  ctx.fillRect(x + width * 0.08, y + bob, width * 0.84, height * 0.16);
-  ctx.fillRect(x + width * 0.02, y + height * 0.1 + bob, width * 0.3, height * 0.1);
+    // rambut
+    if (isFemale) {
+      ctx.fillStyle = "#2A2438"; 
+      ctx.fillRect(fx + fWidth * 0.16, fy + zBob, fWidth * 0.68, fHeight * 0.15); // atas
+      ctx.fillRect(fx + fWidth * 0.16, fy + zBob, fWidth * 0.18, fHeight * 0.45); // samping kiri panjang
+      ctx.fillRect(fx + fWidth * 0.66, fy + zBob, fWidth * 0.18, fHeight * 0.45); // samping kanan panjang
+      
+      // pita
+      ctx.fillStyle = "#F4C463";
+      ctx.fillRect(fx + fWidth * 0.6, fy - fHeight * 0.05 + zBob, fWidth * 0.2, fHeight * 0.1);
+    } else {
+      ctx.fillStyle = "#2A2438"; 
+      ctx.fillRect(fx + fWidth * 0.16, fy + zBob - fHeight * 0.05, fWidth * 0.68, fHeight * 0.2); // rambut gaya pendek
+      ctx.fillRect(fx + fWidth * 0.16, fy + zBob, fWidth * 0.1, fHeight * 0.25);
+    }
 
-  // mata (dua titik gelap)
-  ctx.fillStyle = "#2A2438";
-  ctx.fillRect(x + width * 0.32, y + height * 0.26 + bob, width * 0.1, height * 0.1);
-  ctx.fillRect(x + width * 0.58, y + height * 0.26 + bob, width * 0.1, height * 0.1);
+    // mata
+    ctx.fillStyle = "#1B1026";
+    ctx.fillRect(fx + fWidth * 0.32, fy + fHeight * 0.26 + zBob, fWidth * 0.1, fHeight * 0.1);
+    ctx.fillRect(fx + fWidth * 0.58, fy + fHeight * 0.26 + zBob, fWidth * 0.1, fHeight * 0.1);
+  }
+
+  // Draw female slightly behind and to the left (when facing right)
+  const offsetDistance = width * 0.6;
+  drawFigure(x - offsetDistance, y, width, height, true, bob, legLift);
+  
+  // Draw male in front
+  drawFigure(x, y, width, height, false, bob, legLift);
 
   ctx.restore();
 }
