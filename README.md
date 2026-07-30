@@ -71,3 +71,4 @@ lib/draw-player.ts     → gambar karakter pixel & goal (tidak perlu diubah)
   (variabel `bands`) sesuai selera kalian.
 - Tambah lebih banyak kenangan — cukup duplikasi satu entri di `memories`
   dan tambah platform baru di titik yang sesuai.
+# minigame-kita
