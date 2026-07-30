@@ -26,11 +26,12 @@ export function drawPlayer(
   ctx.scale(state.facing, 1);
   ctx.translate(-cx, 0);
 
-  const legLift =
+  const legLift = Math.round(
     state.grounded && state.moving
       ? Math.sin(state.animTimer * 0.02) * 4
-      : 0;
-  const bob = state.grounded ? 0 : -3;
+      : 0
+  );
+  const bob = Math.round(state.grounded ? 0 : -3);
 
   // bayangan
   ctx.fillStyle = "rgba(0,0,0,0.25)";
@@ -85,7 +86,7 @@ export function drawGoalHeart(
   bobTimer: number
 ) {
   const poleHeight = 220;
-  const bob = Math.sin(bobTimer * 0.003) * 6;
+  const bob = Math.round(Math.sin(bobTimer * 0.003) * 6);
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;

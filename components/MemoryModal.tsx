@@ -23,31 +23,34 @@ export default function MemoryModal({ memory, onClose }: Props) {
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ type: "spring", damping: 20, stiffness: 260 }}
-            className="w-full max-w-sm rounded-2xl bg-parchment p-5 shadow-2xl sm:p-6"
+            className="flex w-[90vw] max-w-4xl max-h-[90vh] flex-col rounded-2xl bg-parchment p-5 shadow-2xl sm:p-8"
           >
-            <div className="mb-4 overflow-hidden rounded-lg border-4 border-rose/50 bg-ink/10">
+            <div className="mb-6 flex-1 min-h-[40vh] overflow-hidden rounded-xl border-4 border-rose/50 bg-ink/10 relative flex items-center justify-center p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={memory.photo}
                 alt={memory.title}
-                className="pixel-photo h-48 w-full object-cover"
+                className="absolute inset-0 h-full w-full object-contain"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).style.display = "none";
                 }}
               />
             </div>
-            <p className="mb-2 font-pixel text-xs uppercase tracking-wider text-rose">
-              {memory.title}
-            </p>
-            <p className="mb-6 font-body text-base leading-relaxed text-ink">
-              {memory.caption}
-            </p>
-            <button
-              onClick={onClose}
-              className="w-full rounded-lg bg-gold px-4 py-3 font-pixel text-xs text-ink transition hover:bg-gold/90"
-            >
-              Lanjut →
-            </button>
+            
+            <div className="shrink-0 overflow-y-auto">
+              <p className="mb-2 font-pixel text-sm uppercase tracking-wider text-rose sm:text-base">
+                {memory.title}
+              </p>
+              <p className="mb-6 font-body text-base leading-relaxed text-ink/90 sm:text-lg">
+                {memory.caption}
+              </p>
+              <button
+                onClick={onClose}
+                className="w-full rounded-lg bg-rose px-4 py-3 font-pixel text-sm text-parchment transition hover:bg-rose/90 sm:text-base"
+              >
+                Lanjut Perjalanan
+              </button>
+            </div>
           </motion.div>
         </motion.div>
       )}

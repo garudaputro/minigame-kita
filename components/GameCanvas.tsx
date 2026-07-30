@@ -31,6 +31,7 @@ type Enemy = {
   height: number;
   vx: number;
   isDead: boolean;
+  label: string;
 };
 
 type Props = {
@@ -38,6 +39,7 @@ type Props = {
   collectedIds: Set<string>;
   onCollect: (memory: Memory) => void;
   onWin: () => void;
+  onGameOver?: () => void;
 };
 
 type Keys = { left: boolean; right: boolean; jump: boolean };
@@ -47,16 +49,23 @@ export default function GameCanvas({
   collectedIds,
   onCollect,
   onWin,
+  onGameOver,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const keysRef = useRef<Keys>({ left: false, right: false, jump: false });
   const hpRef = useRef(3);
   const invulnerableTimerRef = useRef(0);
   const enemiesRef = useRef<Enemy[]>([
-    { id: "e1", x: 600, y: GROUND_Y - 30, width: 30, height: 30, vx: -1.5, isDead: false },
-    { id: "e2", x: 1200, y: GROUND_Y - 30, width: 30, height: 30, vx: 1.5, isDead: false },
-    { id: "e3", x: 1800, y: GROUND_Y - 30, width: 30, height: 30, vx: -1.5, isDead: false },
-    { id: "e4", x: 2600, y: GROUND_Y - 30, width: 30, height: 30, vx: 1.5, isDead: false },
+    { id: "e1", x: 600, y: GROUND_Y - 30, width: 30, height: 30, vx: -1.5, isDead: false, label: "Cobaan" },
+    { id: "e2", x: 1200, y: GROUND_Y - 30, width: 30, height: 30, vx: 1.5, isDead: false, label: "Orang Toxic" },
+    { id: "e3", x: 1800, y: GROUND_Y - 30, width: 30, height: 30, vx: -1.5, isDead: false, label: "Keraguan" },
+    { id: "e4", x: 2600, y: GROUND_Y - 30, width: 30, height: 30, vx: 1.5, isDead: false, label: "Ego Sendiri" },
+    { id: "e5", x: 3100, y: GROUND_Y - 30, width: 30, height: 30, vx: -1.5, isDead: false, label: "Insecure" },
+    { id: "e6", x: 3700, y: GROUND_Y - 30, width: 30, height: 30, vx: 1.5, isDead: false, label: "Omongan Orang" },
+    { id: "e7", x: 4200, y: GROUND_Y - 30, width: 30, height: 30, vx: -1.5, isDead: false, label: "Gengsi" },
+    { id: "e8", x: 4700, y: GROUND_Y - 30, width: 30, height: 30, vx: 1.5, isDead: false, label: "Masa Lalu" },
+    { id: "e9", x: 800, y: GROUND_Y - 30, width: 30, height: 30, vx: -1.5, isDead: false, label: "Kurang Tidur" },
+    { id: "e10", x: 2200, y: GROUND_Y - 30, width: 30, height: 30, vx: 1.5, isDead: false, label: "Cicilan" },
   ]);
   const playerRef = useRef({
     x: PLAYER_START.x,
@@ -204,7 +213,9 @@ export default function GameCanvas({
         p.x = PLAYER_START.x;
         p.vy = 0;
         hpRef.current -= 1;
-        if (hpRef.current <= 0) hpRef.current = 3;
+        if (hpRef.current <= 0) {
+           if (onGameOver) onGameOver();
+        }
       }
 
       // Update musuh (kura-kura)
@@ -241,13 +252,7 @@ export default function GameCanvas({
             p.vx = p.x < e.x ? -6 : 6; // knockback horizontal
 
             if (hpRef.current <= 0) {
-              // Reset game (mati)
-              p.x = PLAYER_START.x;
-              p.y = PLAYER_START.y;
-              p.vy = 0;
-              hpRef.current = 3;
-              // bangkitkan semua musuh lagi
-              enemiesRef.current.forEach(en => (en.isDead = false));
+              if (onGameOver) onGameOver();
             }
           }
         }
@@ -378,7 +383,7 @@ export default function GameCanvas({
       // musuh (kura-kura)
       enemiesRef.current.forEach((e) => {
         if (!e.isDead) {
-          drawTurtle(ctx, Math.round(e.x - camX), Math.round(e.y), e.width, e.height, timeRef.current, e.vx);
+          drawTurtle(ctx, Math.round(e.x - camX), Math.round(e.y), e.width, e.height, timeRef.current, e.vx, e.label, pixelFontRef.current);
         }
       });
 
@@ -466,16 +471,12 @@ function drawMemoryFrame(
   ctx.fillStyle = "#E8768C";
   ctx.fillRect(left - 4, top - 4, s + 8, 4);
 
-  if (img && img.complete && img.naturalWidth > 0) {
-    ctx.drawImage(img, left, top, s, s);
-  } else {
-    ctx.fillStyle = "#B85C72";
-    ctx.fillRect(left, top, s, s);
-    ctx.fillStyle = "#FBF1E4";
-    ctx.font = "18px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("❤", x, top + s / 2 + 6);
-  }
+  ctx.fillStyle = "#B85C72";
+  ctx.fillRect(left, top, s, s);
+  ctx.fillStyle = "#FBF1E4";
+  ctx.font = "18px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("❤", x, top + s / 2 + 6);
   ctx.restore();
 }
 
@@ -537,9 +538,26 @@ function drawBird(ctx: CanvasRenderingContext2D, x: number, y: number, time: num
   ctx.restore();
 }
 
-function drawTurtle(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, time: number, vx: number) {
+function drawTurtle(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, time: number, vx: number, label: string, fontFamily: string) {
   ctx.save();
   ctx.imageSmoothingEnabled = false;
+
+  // Render text tag
+  ctx.font = `10px ${fontFamily}`;
+  const textW = ctx.measureText(label).width;
+  const paddingX = 4;
+  const paddingY = 2;
+  const labelX = x + w / 2;
+  const labelY = y - 10;
+  
+  ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+  roundRect(ctx, labelX - textW / 2 - paddingX, labelY - 5 - paddingY, textW + paddingX * 2, 10 + paddingY * 2, 3);
+  ctx.fill();
+
+  ctx.fillStyle = "#1B1026";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, labelX, labelY);
 
   const facing = vx < 0 ? 1 : -1;
   const cx = x + w / 2;
