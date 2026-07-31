@@ -20,6 +20,7 @@ export default function Home() {
   const [won, setWon] = useState(false);
   const [started, setStarted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+  const [enemiesDefeated, setEnemiesDefeated] = useState(0);
 
   const handleCollect = useCallback((memory: Memory) => {
     setCollectedIds((prev) => {
@@ -31,7 +32,8 @@ export default function Home() {
     setActiveMemory(memory);
   }, []);
 
-  const handleWin = useCallback(() => {
+  const handleWin = useCallback((defeated: number) => {
+    setEnemiesDefeated(defeated);
     setWon(true);
   }, []);
 
@@ -43,11 +45,12 @@ export default function Home() {
     setCollectedIds(new Set());
     setActiveMemory(null);
     setWon(false);
+    setEnemiesDefeated(0);
     window.location.reload();
   }, []);
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col items-center justify-center bg-duskDeep px-2 py-4">
+    <main className="relative flex min-h-screen w-full flex-col items-center justify-center bg-duskDeep px-0 py-4 sm:px-2">
       <AnimatePresence>
         {!started && (
           <motion.div
@@ -67,7 +70,7 @@ export default function Home() {
           >
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-              className="font-pixel text-base text-gold sm:text-3xl"
+              className="font-pixel text-base text-gold sm:text-4xl"
             >
               PETUALANGAN KENANGAN
             </motion.p>
@@ -75,10 +78,10 @@ export default function Home() {
               variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
               className="max-w-sm font-body text-parchment/80"
             >
-              Gerak pakai tombol panah atau D-pad, lompat pakai spasi atau
-              tombol LOMPAT. Kumpulkan semua kenangan di sepanjang jalan.
+              Nih yung aku kasih tau cara main nya ya, Gerakin pakai tombol panah di samping kiri, lompat pakai
+              tombol LOMPAT. Kumpulkan semua box kenangan di sepanjang jalan dan kalahkan musuh kura-kura ya, nanti ada hadiah <span className="font-pixel  text-gold">SPECIAL</span> 😋.
               <br /><br />
-              <span className="text-rose font-bold">PENTING:</span> Kamu hanya punya 3 nyawa. Lompat dan mendarat di atas kepala kura-kura untuk mengalahkannya!
+              <span className="text-rose font-bold">PENTING:</span> Kamu cuma punya 3 nyawa. Lompat dan mendarat di atas kepala kura-kura untuk mengalahkannya!
             </motion.p>
             <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}>
               <motion.button
@@ -89,7 +92,7 @@ export default function Home() {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <Play className="h-5 w-5 fill-current" /> Mulai
+                <Play className="h-5 w-5 fill-current" /> Kuyy
               </motion.button>
             </motion.div>
           </motion.div>
@@ -105,11 +108,9 @@ export default function Home() {
             className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-duskDeep/90 px-6 text-center"
           >
             <p className="font-pixel text-xl text-rose sm:text-2xl">
-              Yah kamu kehabisan nyawa
+              Umaaa ai Noob wkw, kamu kehabisan nyawa
             </p>
-            <p className="font-body text-parchment/80">
-              Ulang lagi yuk!
-            </p>
+            
             <button
               onClick={handleRestart}
               className="rounded-lg bg-gold px-6 py-3 font-pixel text-xs text-ink transition hover:bg-gold/90"
@@ -136,7 +137,7 @@ export default function Home() {
 
       <Controller />
       <MemoryModal memory={activeMemory} onClose={() => setActiveMemory(null)} />
-      {won && <WinScreen onRestart={handleRestart} />}
+      {won && <WinScreen onRestart={handleRestart} memoriesCollected={collectedIds.size} enemiesDefeated={enemiesDefeated} />}
 
       {started && !won && (
         <audio

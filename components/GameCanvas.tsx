@@ -15,9 +15,9 @@ import {
 } from "@/lib/game-data";
 import { drawPlayer, drawGoalHeart } from "@/lib/draw-player";
 
-const GRAVITY = 0.7;
-const JUMP_FORCE = -13.5;
-const MOVE_SPEED = 4;
+const GRAVITY = 0.65;
+const JUMP_FORCE = -14;
+const MOVE_SPEED = 4.5;
 const PLAYER_W = 34;
 const PLAYER_H = 46;
 
@@ -38,7 +38,7 @@ type Props = {
   paused: boolean;
   collectedIds: Set<string>;
   onCollect: (memory: Memory) => void;
-  onWin: () => void;
+  onWin: (enemiesDefeated: number) => void;
   onGameOver?: () => void;
 };
 
@@ -55,6 +55,7 @@ export default function GameCanvas({
   const keysRef = useRef<Keys>({ left: false, right: false, jump: false });
   const hpRef = useRef(3);
   const invulnerableTimerRef = useRef(0);
+  const enemiesDefeatedRef = useRef(0);
   const enemiesRef = useRef<Enemy[]>([
     { id: "e1", x: 600, y: GROUND_Y - 30, width: 30, height: 30, vx: -1.5, isDead: false, label: "Cobaan" },
     { id: "e2", x: 1200, y: GROUND_Y - 30, width: 30, height: 30, vx: 1.5, isDead: false, label: "Orang Toxic" },
@@ -243,6 +244,7 @@ export default function GameCanvas({
           // Jika jatuh dari atas (y pemain + height < y musuh + toleransi)
           if (p.vy > 0 && p.y + PLAYER_H - p.vy <= e.y + 10) {
             e.isDead = true;
+            enemiesDefeatedRef.current += 1;
             p.vy = -10; // pantul ke atas
           } else if (invulnerableTimerRef.current <= 0) {
             // Pemain kena damage
@@ -280,7 +282,7 @@ export default function GameCanvas({
       // cek goal
       if (!wonRef.current && p.x + PLAYER_W >= GOAL_X) {
         wonRef.current = true;
-        onWin();
+        onWin(enemiesDefeatedRef.current);
       }
     }
 
@@ -369,7 +371,7 @@ export default function GameCanvas({
         if (collectedRef.current.has(m.id)) return;
         const sx = m.x - camX;
         if (sx < -60 || sx > CANVAS_WIDTH + 60) return;
-        drawMemoryFrame(ctx, sx, m.y, m.size, photoImagesRef.current[m.id], timeRef.current);
+        drawMemoryFrame(ctx, sx, m.y, m.size, photoImagesRef.current[m.id], timeRef.current, m.x);
       });
 
       // goal
@@ -411,8 +413,14 @@ export default function GameCanvas({
       ref={canvasRef}
       width={CANVAS_WIDTH}
       height={CANVAS_HEIGHT}
-      className="w-full h-auto max-w-[800px] touch-none rounded-lg border-4 border-ink/40 shadow-2xl"
-      style={{ aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}` }}
+      className="w-full h-auto touch-none rounded-lg border-4 border-ink/40 shadow-2xl"
+      style={{
+        aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}`,
+        /* Di mobile (layar sempit) biarkan canvas mengisi penuh lebar layar;
+           di desktop dibatasi max 800px */
+        maxWidth: "100%",
+        display: "block",
+      }}
     />
   );
 }
@@ -454,13 +462,15 @@ function drawPixelPlatform(
 
 function drawMemoryFrame(
   ctx: CanvasRenderingContext2D,
-  x: number,
+  x: number,      // posisi screen (untuk render)
   y: number,
   size: number,
   img: HTMLImageElement | undefined,
-  timer: number
+  timer: number,
+  worldX: number  // posisi dunia (stabil) — seed untuk bob agar tidak jitter
 ) {
-  const bob = Math.sin(timer * 0.003 + x) * 5;
+  // gunakan worldX sebagai seed supaya nilai sin tidak berubah saat kamera scroll
+  const bob = Math.sin(timer * 0.003 + worldX * 0.01) * 5;
   const s = size;
   const left = x - s / 2;
   const top = y - s / 2 + bob;

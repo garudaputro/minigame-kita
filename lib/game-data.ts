@@ -123,7 +123,7 @@ export const memories: Memory[] = [
     size: 44,
     photo: "/photos/momen-sedih.jpg",
     title: "Saat Sedih-Sedih nya kita",
-    caption: "Ingat ngak ya kamu saat buah hati kita bolak balik rumah sakit ? sedih banget kan :( apalagi saat dokter bilang anak kita BB nya kurang dan harus minum susu yang bagi kita harga nya tidak murah, lalu kamu bilang ' kita ngak ada uang buat beli susunya ', tau ga gimana sedih nya aku:( tapi berkat doa kamu kita bisa melalui nya bersama",
+    caption: "Ingat ngak ya kamu saat buah hati kita bolak balik rumah sakit ? sedih banget kan :( sehat terus ya nak",
   },
 ];
 

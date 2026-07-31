@@ -6,9 +6,8 @@ export type PlayerDrawState = {
 };
 
 /**
- * Karakter pixel orisinal: topi/scarf emas & rose (warna ciri khas kado ini),
- * dibangun dari persegi panjang sederhana bergaya chunky-pixel — bukan replika
- * karakter game manapun.
+ * Karakter pixel laki-laki: kemeja biru, rambut pendek, celana gelap.
+ * Satu karakter saja — dibangun dari persegi panjang bergaya chunky-pixel.
  */
 export function drawPlayer(
   ctx: CanvasRenderingContext2D,
@@ -33,76 +32,124 @@ export function drawPlayer(
   );
   const bob = Math.round(state.grounded ? 0 : -3);
 
-  function drawFigure(
-    fx: number,
-    fy: number,
-    fWidth: number,
-    fHeight: number,
-    isFemale: boolean,
-    zBob: number,
-    zLegLift: number
-  ) {
-    // bayangan
-    ctx.fillStyle = "rgba(0,0,0,0.25)";
-    ctx.fillRect(fx + 3, fy + fHeight + zBob - 2, fWidth - 6, 4);
+  // ── Bayangan ──
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(x + 4, y + height + bob - 2, width - 8, 4);
 
-    // kaki (2 kotak, bergantian naik-turun saat berjalan)
-    ctx.fillStyle = "#2A2438";
-    const legW = fWidth * 0.3;
-    ctx.fillRect(
-      fx + fWidth * 0.12,
-      fy + fHeight * 0.72 + Math.max(0, zLegLift) + zBob,
-      legW,
-      fHeight * 0.28 - Math.max(0, zLegLift)
-    );
-    ctx.fillRect(
-      fx + fWidth * 0.58,
-      fy + fHeight * 0.72 + Math.max(0, -zLegLift) + zBob,
-      legW,
-      fHeight * 0.28 - Math.max(0, -zLegLift)
-    );
+  // ── Kaki (celana gelap, 2 kaki bergantian) ──
+  const legW = Math.floor(width * 0.28);
+  const legH = Math.floor(height * 0.26);
+  const legTop = y + Math.floor(height * 0.74) + bob;
+  ctx.fillStyle = "#2A2438";
+  ctx.fillRect(
+    x + Math.floor(width * 0.12),
+    legTop + Math.max(0, legLift),
+    legW,
+    legH - Math.max(0, legLift)
+  );
+  ctx.fillRect(
+    x + Math.floor(width * 0.60),
+    legTop + Math.max(0, -legLift),
+    legW,
+    legH - Math.max(0, -legLift)
+  );
 
-    // badan (baju)
-    ctx.fillStyle = isFemale ? "#E8768C" : "#5C8DA6"; // female: rose, male: biru
-    ctx.fillRect(fx + fWidth * 0.1, fy + fHeight * 0.4 + zBob, fWidth * 0.8, fHeight * 0.34);
+  // Sepatu sedikit lebih gelap
+  ctx.fillStyle = "#1B1026";
+  ctx.fillRect(x + Math.floor(width * 0.10), legTop + legH - 4 + Math.max(0, legLift), legW + 4, 4);
+  ctx.fillRect(x + Math.floor(width * 0.58), legTop + legH - 4 + Math.max(0, -legLift), legW + 4, 4);
 
-    // lengan kiri-kanan
-    ctx.fillStyle = "#F2C29A";
-    ctx.fillRect(fx - fWidth * 0.05, fy + fHeight * 0.42 + zBob, fWidth * 0.16, fHeight * 0.24);
-    ctx.fillRect(fx + fWidth * 0.89, fy + fHeight * 0.42 + zBob, fWidth * 0.16, fHeight * 0.24);
+  // ── Badan (kemeja biru) ──
+  ctx.fillStyle = "#5C8DA6";
+  ctx.fillRect(
+    x + Math.floor(width * 0.10),
+    y + Math.floor(height * 0.40) + bob,
+    Math.floor(width * 0.80),
+    Math.floor(height * 0.36)
+  );
+  // Kancing kemeja
+  ctx.fillStyle = "#FBF1E4";
+  ctx.fillRect(x + Math.floor(width * 0.47), y + Math.floor(height * 0.44) + bob, 2, 2);
+  ctx.fillRect(x + Math.floor(width * 0.47), y + Math.floor(height * 0.52) + bob, 2, 2);
+  ctx.fillRect(x + Math.floor(width * 0.47), y + Math.floor(height * 0.60) + bob, 2, 2);
 
-    // wajah
-    ctx.fillStyle = "#F2C29A";
-    ctx.fillRect(fx + fWidth * 0.16, fy + fHeight * 0.12 + zBob, fWidth * 0.68, fHeight * 0.32);
+  // ── Lengan kiri & kanan (kulit) ──
+  ctx.fillStyle = "#F2C29A";
+  ctx.fillRect(
+    x - Math.floor(width * 0.05),
+    y + Math.floor(height * 0.42) + bob,
+    Math.floor(width * 0.16),
+    Math.floor(height * 0.24)
+  );
+  ctx.fillRect(
+    x + Math.floor(width * 0.89),
+    y + Math.floor(height * 0.42) + bob,
+    Math.floor(width * 0.16),
+    Math.floor(height * 0.24)
+  );
 
-    // rambut
-    if (isFemale) {
-      ctx.fillStyle = "#2A2438"; 
-      ctx.fillRect(fx + fWidth * 0.16, fy + zBob, fWidth * 0.68, fHeight * 0.15); // atas
-      ctx.fillRect(fx + fWidth * 0.16, fy + zBob, fWidth * 0.18, fHeight * 0.45); // samping kiri panjang
-      ctx.fillRect(fx + fWidth * 0.66, fy + zBob, fWidth * 0.18, fHeight * 0.45); // samping kanan panjang
-      
-      // pita
-      ctx.fillStyle = "#F4C463";
-      ctx.fillRect(fx + fWidth * 0.6, fy - fHeight * 0.05 + zBob, fWidth * 0.2, fHeight * 0.1);
-    } else {
-      ctx.fillStyle = "#2A2438"; 
-      ctx.fillRect(fx + fWidth * 0.16, fy + zBob - fHeight * 0.05, fWidth * 0.68, fHeight * 0.2); // rambut gaya pendek
-      ctx.fillRect(fx + fWidth * 0.16, fy + zBob, fWidth * 0.1, fHeight * 0.25);
-    }
+  // ── Wajah (kulit) ──
+  ctx.fillStyle = "#F2C29A";
+  ctx.fillRect(
+    x + Math.floor(width * 0.18),
+    y + Math.floor(height * 0.12) + bob,
+    Math.floor(width * 0.64),
+    Math.floor(height * 0.30)
+  );
 
-    // mata
-    ctx.fillStyle = "#1B1026";
-    ctx.fillRect(fx + fWidth * 0.32, fy + fHeight * 0.26 + zBob, fWidth * 0.1, fHeight * 0.1);
-    ctx.fillRect(fx + fWidth * 0.58, fy + fHeight * 0.26 + zBob, fWidth * 0.1, fHeight * 0.1);
-  }
+  // ── Rambut pendek laki-laki (coklat tua) ──
+  ctx.fillStyle = "#3A2510";
+  // atas kepala
+  ctx.fillRect(
+    x + Math.floor(width * 0.18),
+    y + bob - Math.floor(height * 0.04),
+    Math.floor(width * 0.64),
+    Math.floor(height * 0.18)
+  );
+  // sisi kiri
+  ctx.fillRect(
+    x + Math.floor(width * 0.18),
+    y + bob,
+    Math.floor(width * 0.12),
+    Math.floor(height * 0.26)
+  );
+  // sisi kanan
+  ctx.fillRect(
+    x + Math.floor(width * 0.70),
+    y + bob,
+    Math.floor(width * 0.12),
+    Math.floor(height * 0.26)
+  );
 
-  // Draw female slightly behind and to the left (when facing right)
-  const offsetDistance = width * 0.6;
-  drawFigure(x - offsetDistance, y, width, height, true, bob, legLift);
-  
-  // Draw male in front
-  drawFigure(x, y, width, height, false, bob, legLift);
+  // ── Mata ──
+  ctx.fillStyle = "#1B1026";
+  ctx.fillRect(
+    x + Math.floor(width * 0.30),
+    y + Math.floor(height * 0.26) + bob,
+    Math.floor(width * 0.10),
+    Math.floor(height * 0.10)
+  );
+  ctx.fillRect(
+    x + Math.floor(width * 0.60),
+    y + Math.floor(height * 0.26) + bob,
+    Math.floor(width * 0.10),
+    Math.floor(height * 0.10)
+  );
+
+  // ── Alis ──
+  ctx.fillStyle = "#3A2510";
+  ctx.fillRect(
+    x + Math.floor(width * 0.28),
+    y + Math.floor(height * 0.22) + bob,
+    Math.floor(width * 0.14),
+    2
+  );
+  ctx.fillRect(
+    x + Math.floor(width * 0.58),
+    y + Math.floor(height * 0.22) + bob,
+    Math.floor(width * 0.14),
+    2
+  );
 
   ctx.restore();
 }
